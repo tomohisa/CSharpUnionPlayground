@@ -4,6 +4,10 @@
 
 A playground for testing and exploring **C# 15 Union Types** (.NET 11 GA).
 
+## Cards sample (C# 15)
+
+[Play Old Maid and Daifugo in the browser](samples/cards/README.md) with a C# domain model for cards, dealing, and game states built with closed records.
+
 ## Decider pattern samples
 
 [Classroom Decider samples](samples/decider/README.md) compare C#, Rust, TypeScript, Java, Go and Swift with the same phase-specific State types, commands, events, pure decide/evolve functions, JSON history replay and shared scenarios.
