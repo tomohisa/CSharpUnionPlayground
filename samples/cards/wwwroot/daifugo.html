@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大富豪 · C# 15 Cards</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <nav class="games" aria-label="ゲームを選ぶ"><a href="/">ババ抜き</a><a href="/daifugo.html" aria-current="page">大富豪</a></nav>
+    <header class="mast">
+      <div><p class="kicker">C# 15 · CARDS</p><h1>大富豪</h1></div>
+      <p class="rules">4人制 · 革命 / 8切り / 縛り / スペ3返し<br>連戦では都落ちとカード交換を適用。</p>
+    </header>
+    <div class="table">
+      <div class="opponents" id="opponents" aria-label="対戦相手"></div>
+      <section class="turn" aria-label="大富豪の場">
+        <p class="kicker" id="round-info"></p>
+        <h2 id="status" aria-live="polite">対戦の準備</h2>
+        <p id="detail">同じ枚数・組み合わせで、場より強い手を出します。</p>
+        <div id="table-cards" class="cards" aria-label="場の札"></div>
+        <ol id="ranking" class="ranking" hidden></ol>
+        <p id="move" class="move" aria-live="polite"></p>
+        <div id="last-play" class="cards" aria-label="直前の出し札"></div>
+        <button type="button" id="cpu-step" class="action" hidden>CPU の手番を見る</button>
+      </section>
+      <section class="hand" id="hand-section" hidden>
+        <h2>あなたの手札 <span id="hand-count"></span></h2>
+        <div id="hand" class="cards"></div>
+        <div class="move-actions" id="move-actions" hidden>
+          <button type="button" id="suggest" class="outline">出せる組を選ぶ</button>
+          <button type="button" id="pass" class="outline">パス</button>
+          <div class="play-choices" id="play-choices"></div>
+        </div>
+      </section>
+    </div>
+    <footer><button type="button" id="new-game">新しいゲーム</button></footer>
+    <details class="game-rules">
+      <summary>このサンプルのルール</summary>
+      <p>通常札52枚とジョーカー2枚。通常札を2枚だけ伏せ、4人に13枚ずつ配ります。階段は同じスートの連続した3枚以上。場が流れるまでパスした席は出せません。</p>
+      <p>ジョーカー、通常時の2、革命時の3、8切り、単独の♠3で最後の札を出すと反則上がり。次戦のカード交換は自動です。上位席は弱い札、下位席は強い札から交換します。</p>
+      <p><a href="https://daifugojapan.com/rule-book" target="_blank" rel="noopener">日本大富豪連盟の公式ルールブック ↗</a></p>
+    </details>
+  </main>
+  <script type="module" src="daifugo.js"></script>
+</body>
+</html>
