@@ -5,7 +5,7 @@ namespace Cards;
 public closed record TableState
 {
     public sealed record Open : TableState;
-    public sealed record Occupied(Meld Lead, int Leader, int LockedSuits) : TableState;
+    public sealed record Occupied(Meld Lead, int Leader, ImmutableHashSet<Suit> LockedSuits) : TableState;
 }
 
 public enum PlacementReason { WentOut, Remaining, Downfall, Foul }
@@ -52,12 +52,11 @@ public closed record DaifugoResult
 
 public static class Daifugo
 {
-    public static DaifugoRound.Running Start(DrawPile pile, DaifugoRound.Ranked? previous = null)
+    public static DaifugoRound.Running Start(CardSet.WithTwoJokers set, Random random, DaifugoRound.Ranked? previous = null)
     {
-        if (pile.Count != 54 || pile.JokerCount != 2)
-            throw new ArgumentException("大富豪には通常札52枚とジョーカー2枚が必要です。", nameof(pile));
+        ArgumentNullException.ThrowIfNull(set);
         var starter = previous is null ? 0 : previous.Places[^1].Seat;
-        var hands = pile.SetAsideOrdinary(2).Deal(4, (starter + 1) % 4);
+        var hands = set.Shuffle(random).SetAsideOrdinary(2).Deal(4, (starter + 1) % 4);
         if (previous is null) return new(hands, starter);
 
         // Lower seats give their strongest cards. The sample chooses the weakest
@@ -179,14 +178,16 @@ public static class Daifugo
 
     private static bool IsFoul(Meld meld, bool reversed) =>
         MeldRules.HasJoker(meld) || IsEightCut(meld) || MeldRules.IsSpadeThree(meld)
-        || meld.Cards.OfType<Card.Standard>().Any(c => c.Rank == (reversed ? Rank.Three : Rank.Two));
+        || meld.Cards.OfType<Card.Standard>().Any(c => reversed ? c.Rank is Rank.Three : c.Rank is Rank.Two);
 
-    private static int LockSuits(TableState table, Meld meld)
+    private static ImmutableHashSet<Suit> LockSuits(TableState table, Meld meld)
     {
-        if (table is not TableState.Occupied occupied) return 0;
-        if (occupied.LockedSuits != 0) return occupied.LockedSuits;
-        if (MeldRules.HasJoker(occupied.Lead) || MeldRules.HasJoker(meld)) return 0;
-        return MeldRules.Suits(occupied.Lead) == MeldRules.Suits(meld) ? MeldRules.Suits(meld) : 0;
+        if (table is not TableState.Occupied occupied) return [];
+        if (!occupied.LockedSuits.IsEmpty) return occupied.LockedSuits;
+        if (MeldRules.HasJoker(occupied.Lead) || MeldRules.HasJoker(meld)) return [];
+
+        var suits = MeldRules.Suits(meld);
+        return suits.SetEquals(MeldRules.Suits(occupied.Lead)) ? suits : [];
     }
 
     private static bool IsActive(DaifugoRound.Running turn, int seat) => turn.Hands.ForSeat(seat).Count != 0;

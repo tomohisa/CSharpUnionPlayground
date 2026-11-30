@@ -13,9 +13,19 @@ internal static class MeldRules
 {
     public static int Order(Rank rank) => rank switch
     {
+        Rank.Three => 0,
+        Rank.Four => 1,
+        Rank.Five => 2,
+        Rank.Six => 3,
+        Rank.Seven => 4,
+        Rank.Eight => 5,
+        Rank.Nine => 6,
+        Rank.Ten => 7,
+        Rank.Jack => 8,
+        Rank.Queen => 9,
+        Rank.King => 10,
         Rank.Ace => 11,
-        Rank.Two => 12,
-        _ => (int)rank - 3
+        Rank.Two => 12
     };
 
     public static int Strength(Meld meld, bool reversed) => meld switch
@@ -53,11 +63,11 @@ internal static class MeldRules
             yield return new Meld.Run(first.Suit, start, start + cards.Length - 1 == 13, cards);
     }
 
-    public static int Suits(Meld meld) => meld switch
+    public static ImmutableHashSet<Suit> Suits(Meld meld) => meld switch
     {
-        Meld.Run run => 1 << (int)run.Suit,
-        Meld.Group group => group.Cards.OfType<Card.Standard>().Aggregate(0, (mask, card) => mask | (1 << (int)card.Suit)),
-        Meld.Jokers => 0
+        Meld.Run run => [run.Suit],
+        Meld.Group group => [.. group.Cards.OfType<Card.Standard>().Select(card => card.Suit)],
+        Meld.Jokers => []
     };
 
     public static bool HasJoker(Meld meld) => meld.Cards.Any(card => card is Card.Joker);
@@ -72,7 +82,7 @@ internal static class MeldRules
         TableState.Occupied occupied => IsSpadeThreeReturn(meld, table)
             || (meld.Cards.Length == occupied.Lead.Cards.Length
                 && (meld is Meld.Run) == (occupied.Lead is Meld.Run)
-                && (occupied.LockedSuits == 0 || (Suits(meld) & ~occupied.LockedSuits) == 0)
+                && (occupied.LockedSuits.IsEmpty || Suits(meld).IsSubsetOf(occupied.LockedSuits))
                 && Strength(meld, reversed) > Strength(occupied.Lead, reversed))
     };
 }

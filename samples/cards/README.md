@@ -38,25 +38,43 @@ switch (pile.Draw(2))
 
 ## ドメインモデルの設計
 
-### 一枚の札・使う札セット・進行中の山を別の型にする
+### スートとランクは選択型、通常札は直積型
 
-[Cards.cs](Cards.cs) の `Card` は `Standard` または `Joker` です。スートとランクは通常札だけが持ち、ジョーカーのためにダミーのランクや nullable なプロパティを用意する必要がありません。2枚のジョーカーは `Joker.First` と `Joker.Second` として区別できるため、大富豪で強さが同じ札でも、どちらを手札から取り除くかは曖昧になりません。
+[Cards.cs](Cards.cs) では『Domain Modeling Made Functional』のトランプの例にならい、`Suit` の4種類と `Rank` の13種類をそれぞれ `closed record` の選択型にしています。`Card.Standard` はその組み合わせを持つ直積型です。通常札52枚は、この4種類 × 13種類から作ります。
 
-`CardSet` はゲームに持ち込む札の構成、`DrawPile` は順序が決まった現在の山、`CardHand` は引いた札や配られた手札です。`CardSet.OldMaid.Shuffle(random)` と読めば、呼び出し側は札の列挙やジョーカーの追加を知らずに「ババ抜き用の札を混ぜる」と書けます。配列はシャッフルなどの実装に使い、未初期化のスロットを利用者が埋める手順は API に置きません。
+```csharp
+var aceOfHearts = new Card.Standard(new Suit.Hearts(), new Rank.Ace());
+var joker = new Card.Joker.First();
+```
 
-`Draw(2)` は、引いた2枚と残りの山をまとめて返します。山に1枚しかない場合は `InsufficientCards(1)` となり、その1枚も消費しません。この API の中では、元の山もそのままです。`closed` と網羅性チェックで扱えるのは宣言されたケースの集合です。C# の参照型一般から `null` が消えるわけではないため、サンプルでは有効な札を生成する入口と、足りない場合を表す結果型の両方を置いています。
+`Card` も選択型です。`Standard` にはスートとランクの両方が必要で、`Joker` にはどちらもありません。`Joker.First` と `Joker.Second` は強さが同じでも別の札です。たとえば、大富豪で一方を出したときに、もう一方は手札に残ります。ケースの比較にはレコードの値等価性を使うため、別々に作った `Rank.Ace` もババ抜きでは同じランクとしてペアになります。
+
+大富豪での強さ、Web のランク表記、スートの色と記号は、それぞれ用途ごとの `switch` で決めます。ケースを追加すると、分岐を足し忘れた箇所がビルドエラーになります。通常札のコンストラクターでは、実行時に渡された `null` も拒否します。[C# の closed リファレンス](https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/closed)
+
+### ゲームに必要な札セットを開始時の型にする
+
+`CardSet` はゲームを始める前の札の構成、`DrawPile` はシャッフル後の山、`CardHand` は引いた札や配られた手札です。セットは `WithoutJokers`、`WithOneJoker`、`WithTwoJokers` の3ケースです。呼び出し側は名前付きのセットを選ぶだけで、札の列挙やジョーカーの追加はセットの生成に閉じています。
+
+```csharp
+var oldMaid = OldMaid.Start(CardSet.OldMaid, random, seatCount: 4);
+var daifugo = Daifugo.Start(CardSet.Full, random);
+```
+
+`OldMaid.Start` が受け取るのは `WithOneJoker`、`Daifugo.Start` が受け取るのは `WithTwoJokers` です。別のゲーム用のセットや、途中まで引いた山を渡すと型が合わず、コンパイル時に分かります。
+
+`Draw(2)` は引いた2枚と残りの山を新しい値として返します。山に1枚しかない場合は `InsufficientCards(1)` が返り、山から札は消費されません。
 
 ### 状態と操作を型で分け、次の状態を返す
 
 [OldMaid.cs](OldMaid.cs) の `InProgress` には手札・手番・引く相手があり、`Finished` には負けた席があります。終了後の手番を示すダミー値は不要です。`OldMaid.Play(state, 2)` は元の状態を変更せず、新しい状態と引いた札、ペアの結果を返します。ペアを捨てた結果には実際の2枚が含まれるため、UI はランクから捨て札を推測せず、その2枚を表向きにできます。範囲外の番号や終了後の操作も `TurnResult` のケースとして扱います。
 
-[Daifugo.cs](Daifugo.cs) では、対戦中と順位確定、空の場と札がある場、パスと札を出す操作を、それぞれ別のケースにしています。[DaifugoMeld.cs](DaifugoMeld.cs) は、選んだ札を同ランクの組・階段・ジョーカーだけの組として解釈し、場の枚数・強さ・縛りと照合します。大富豪の画面と CPU は同じ `LegalPlays` を使い、受け取った操作は `Apply` でも同じ判定を通します。画面に出せる組を示すロジックと、サーバーが操作を受理するルールを別々に書かずに済みます。
+[Daifugo.cs](Daifugo.cs) では、対戦中と順位確定、空の場と札がある場、パスと札を出す操作を、それぞれ別のケースにしています。[DaifugoMeld.cs](DaifugoMeld.cs) は、選んだ札を同ランクの組・階段・ジョーカーだけの組として解釈し、場の枚数・強さ・縛りと照合します。縛りはスートの集合で持ち、出した札のスートがその集合に収まるかを判定します。大富豪の画面と CPU は同じ `LegalPlays` を使い、受け取った操作は `Apply` でも同じ判定を通します。
 
 ### Web 側では、入力と表示に専念する
 
 ゲームの進行は C# のドメインで決まり、乱数はシャッフルや CPU の選択に使う箇所へ渡します。[Program.cs](Program.cs) と [DaifugoApi.cs](DaifugoApi.cs) は HTTP の受け口、セッション、手番の番号を管理します。同じ画面から古い手番の操作を再送すると、サーバーは現在の状態を返して再適用を防ぎます。
 
-画面に公開するデータも分けています。[GameSession.cs](GameSession.cs) は、ババ抜きのドメインが保持する全員の手札から、プレイヤー自身の手札・相手の枚数・見せてよい札だけを取り出します。HTML と JavaScript はこの結果を使って札の移動やペアの表示を行います。ルールを変えるときはドメインを、札の動きを変えるときは画面を編集できます。対戦の状態はローカルサーバーのメモリに保存します。
+画面に渡す JSON は Web 用の DTO に変換します。[GameSession.cs](GameSession.cs) の `CardView` は、通常札を `♥A` のような表示用ラベルと色に変換します。ババ抜きではプレイヤー自身の手札・相手の枚数・見せてよい札だけを公開し、JavaScript はその結果で引いた札やペアを動かします。大富豪の縛りスートをビット値に変換するのも HTTP の応答を作る段階です。対戦の状態はローカルサーバーのメモリに保存します。
 
 ## 大富豪の採用ルール
 

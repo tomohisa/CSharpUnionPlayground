@@ -57,18 +57,31 @@ internal sealed record CardView(string Label, string SuitGlyph, string RankLabel
 
     private static CardView Standard(Card.Standard card)
     {
-        var suit = card.Suit switch
+        var (suit, red) = card.Suit switch
         {
-            Suit.Clubs => "♣", Suit.Diamonds => "♦", Suit.Hearts => "♥", Suit.Spades => "♠",
-            _ => throw new ArgumentOutOfRangeException(nameof(card))
+            Suit.Clubs => ("♣", false),
+            Suit.Diamonds => ("♦", true),
+            Suit.Hearts => ("♥", true),
+            Suit.Spades => ("♠", false)
         };
         var rank = ShowRank(card.Rank);
-        return new(suit + rank, suit, rank, card.Suit is Suit.Hearts or Suit.Diamonds);
+        return new(suit + rank, suit, rank, red);
     }
 
     public static string ShowRank(Rank rank) => rank switch
     {
-        Rank.Ace => "A", Rank.Jack => "J", Rank.Queen => "Q", Rank.King => "K",
-        _ => ((int)rank).ToString()
+        Rank.Ace => "A",
+        Rank.Two => "2",
+        Rank.Three => "3",
+        Rank.Four => "4",
+        Rank.Five => "5",
+        Rank.Six => "6",
+        Rank.Seven => "7",
+        Rank.Eight => "8",
+        Rank.Nine => "9",
+        Rank.Ten => "10",
+        Rank.Jack => "J",
+        Rank.Queen => "Q",
+        Rank.King => "K"
     };
 }

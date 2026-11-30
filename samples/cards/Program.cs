@@ -24,7 +24,7 @@ app.MapPost("/api/game", (HttpContext context, IMemoryCache cache) =>
     if (TryGetGame(context, cache, out var previous))
         cache.Remove(previous.Id);
 
-    var session = new GameSession(Guid.NewGuid(), OldMaid.Start(CardSet.OldMaid.Shuffle(Random.Shared), 4));
+    var session = new GameSession(Guid.NewGuid(), OldMaid.Start(CardSet.OldMaid, Random.Shared, 4));
     cache.Set(session.Id, session, TimeSpan.FromHours(4));
     context.Response.Cookies.Append(SessionCookie, session.Id.ToString("N"), new CookieOptions
     {
