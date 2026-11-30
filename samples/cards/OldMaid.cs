@@ -68,15 +68,14 @@ public sealed class Hand
 
 public static class OldMaid
 {
-    public static GameState Start(DrawPile pile, int seatCount)
+    public static GameState Start(CardSet.WithOneJoker set, Random random, int seatCount)
     {
+        ArgumentNullException.ThrowIfNull(set);
         if (seatCount is < 2 or > 6)
             throw new ArgumentOutOfRangeException(nameof(seatCount), "2〜6人で遊びます。");
 
-        if (pile.Count != 53 || pile.JokerCount != 1)
-            throw new ArgumentException("ババ抜きには通常札52枚とジョーカー1枚が必要です。", nameof(pile));
-
-        var hands = pile.Deal(seatCount).InSeatOrder.Select(hand => Hand.FromDeal(hand.Cards)).ToImmutableArray();
+        var hands = set.Shuffle(random).Deal(seatCount).InSeatOrder
+            .Select(hand => Hand.FromDeal(hand.Cards)).ToImmutableArray();
         return Advance(hands, afterSeat: hands.Length - 1);
     }
 

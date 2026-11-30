@@ -86,14 +86,14 @@ internal static class DaifugoApi
 
     private sealed class Session
     {
-        public DaifugoRound Round { get; private set; } = Daifugo.Start(CardSet.Full.Shuffle(Random.Shared));
+        public DaifugoRound Round { get; private set; } = Daifugo.Start(CardSet.Full, Random.Shared);
         public int Revision { get; private set; }
         private MoveView? lastMove;
         private int roundNumber = 1;
 
         public void NextRound(DaifugoRound.Ranked previous)
         {
-            Round = Daifugo.Start(CardSet.Full.Shuffle(Random.Shared), previous);
+            Round = Daifugo.Start(CardSet.Full, Random.Shared, previous);
             Revision++;
             roundNumber++;
             lastMove = null;
@@ -113,7 +113,7 @@ internal static class DaifugoApi
         {
             DaifugoRound.Running turn => new(
                 Revision, roundNumber, turn.CurrentSeat, turn.Reversed,
-                turn.Table is TableState.Occupied table ? table.LockedSuits : 0,
+                turn.Table is TableState.Occupied table ? EncodeLockedSuits(table.LockedSuits) : 0,
                 turn.Table is TableState.Occupied occupied ? [.. occupied.Lead.Cards.Select(CardView.From)] : [],
                 [.. turn.Hands.InSeatOrder.Select(hand => hand.Count)],
                 [.. turn.Hands.ForSeat(Human).InOrder().Select(CardView.From)],
@@ -132,10 +132,19 @@ internal static class DaifugoApi
         Meld.Group group => $"{CardView.ShowRank(group.Rank)} × {group.Cards.Length}",
         Meld.Jokers jokers => $"ジョーカー × {jokers.Cards.Length}",
         Meld.Run run => "階段 " + string.Join("–", Enumerable.Range(run.Weakest, run.Cards.Length)
-            .Select(value => value == 13 ? "JK" : CardView.ShowRank(Enumerable
-                .Range(1, 13).Select(i => (Rank)i)
+            .Select(value => value == 13 ? "JK" : CardView.ShowRank(Rank.All
                 .Single(rank => MeldRules.Order(rank) == (reversed ? 12 - value : value))))),
     };
+
+    // Stable bit positions for the browser's lockedSuits field.
+    private static int EncodeLockedSuits(IEnumerable<Suit> suits) =>
+        suits.Aggregate(0, (mask, suit) => mask | (suit switch
+        {
+            Suit.Clubs => 1,
+            Suit.Diamonds => 2,
+            Suit.Hearts => 4,
+            Suit.Spades => 8
+        }));
 
     private sealed record ActionRequest(int Revision, string Action, int[]? Slots, bool AsRun);
     private sealed record PlayView(int[] Slots, bool AsRun, bool FoulFinish, string Label);

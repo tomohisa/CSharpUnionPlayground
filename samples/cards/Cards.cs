@@ -2,11 +2,38 @@ using System.Collections.Immutable;
 
 namespace Cards;
 
-public enum Suit { Clubs, Diamonds, Hearts, Spades }
-
-public enum Rank
+public closed record Suit
 {
-    Ace = 1, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, Jack, Queen, King
+    public sealed record Clubs : Suit;
+    public sealed record Diamonds : Suit;
+    public sealed record Hearts : Suit;
+    public sealed record Spades : Suit;
+
+    public static ImmutableArray<Suit> All { get; } =
+        [new Clubs(), new Diamonds(), new Hearts(), new Spades()];
+}
+
+public closed record Rank
+{
+    public sealed record Ace : Rank;
+    public sealed record Two : Rank;
+    public sealed record Three : Rank;
+    public sealed record Four : Rank;
+    public sealed record Five : Rank;
+    public sealed record Six : Rank;
+    public sealed record Seven : Rank;
+    public sealed record Eight : Rank;
+    public sealed record Nine : Rank;
+    public sealed record Ten : Rank;
+    public sealed record Jack : Rank;
+    public sealed record Queen : Rank;
+    public sealed record King : Rank;
+
+    public static ImmutableArray<Rank> All { get; } =
+    [
+        new Ace(), new Two(), new Three(), new Four(), new Five(), new Six(), new Seven(),
+        new Eight(), new Nine(), new Ten(), new Jack(), new Queen(), new King()
+    ];
 }
 
 public closed record Card
@@ -18,8 +45,8 @@ public closed record Card
 
         public Standard(Suit suit, Rank rank)
         {
-            if (!Enum.IsDefined(suit)) throw new ArgumentOutOfRangeException(nameof(suit));
-            if (!Enum.IsDefined(rank)) throw new ArgumentOutOfRangeException(nameof(rank));
+            ArgumentNullException.ThrowIfNull(suit);
+            ArgumentNullException.ThrowIfNull(rank);
             Suit = suit;
             Rank = rank;
         }
@@ -44,24 +71,35 @@ public closed record DrawManyResult
     public sealed record InsufficientCards(int Available) : DrawManyResult;
 }
 
-public sealed class CardSet
+public closed record CardSet
 {
-    private readonly ImmutableArray<Card> cards;
-    private CardSet(ImmutableArray<Card> cards) => this.cards = cards;
+    public sealed record WithoutJokers : CardSet;
+    public sealed record WithOneJoker : CardSet;
+    public sealed record WithTwoJokers : CardSet;
 
-    public static CardSet Standard { get; } = new(
+    public static WithoutJokers Standard { get; } = new();
+    public static WithOneJoker OldMaid { get; } = new();
+    public static WithTwoJokers Full { get; } = new();
+
+    private static readonly ImmutableArray<Card> OrdinaryCards =
     [
-        .. from suit in Enum.GetValues<Suit>()
-           from rank in Enum.GetValues<Rank>()
-           select (Card)new Card.Standard(suit, rank)
-    ]);
+        .. from suit in Suit.All
+           from rank in Rank.All
+           select new Card.Standard(suit, rank)
+    ];
 
-    public static CardSet OldMaid { get; } = new(Standard.cards.Add(new Card.Joker.First()));
-    public static CardSet Full { get; } = new(OldMaid.cards.Add(new Card.Joker.Second()));
+    private static readonly ImmutableArray<Card> OneJokerCards = OrdinaryCards.Add(new Card.Joker.First());
+    private static readonly ImmutableArray<Card> TwoJokerCards = OneJokerCards.Add(new Card.Joker.Second());
 
     public DrawPile Shuffle(Random random)
     {
         ArgumentNullException.ThrowIfNull(random);
+        var cards = this switch
+        {
+            WithoutJokers => OrdinaryCards,
+            WithOneJoker => OneJokerCards,
+            WithTwoJokers => TwoJokerCards
+        };
         var order = cards.ToArray();
         random.Shuffle(order);
         return new DrawPile([.. order]);
@@ -81,7 +119,6 @@ public sealed class DrawPile
     private readonly ImmutableArray<Card> cards;
     internal DrawPile(ImmutableArray<Card> cards) => this.cards = cards;
     public int Count => cards.Length;
-    internal int JokerCount => cards.Count(card => card is Card.Joker);
 
     public DrawResult Draw() => Draw(1) switch
     {
