@@ -6,6 +6,7 @@
 
 - **Speed:** NetWasm was faster than Mono in seven of eight scenarios. The exception was `domain` routing with 1 million events and the `wide` profile: Mono took 227.69 ms versus 253.78 ms for NetWasm.
 - **Memory:** NetWasm used less peak resident memory than Mono in all eight scenarios. With 1 million events and the `dense` profile, it also used less than Native AOT under both routing strategies.
+- **Wasm file size:** The NetWasm `.wasm` file was 0.23 MiB, 97.5% smaller than Mono's 9.23 MiB file.
 
 ## Processing time (ms, lower is better)
 
@@ -36,6 +37,17 @@ Linux `wait4` reports the peak resident set size (`ru_maxrss`) of the entire pro
 | domain | 100,000 | wide | 21.11 | 86.80 | 24.67 |
 | domain | 1,000,000 | dense | 27.23 | 86.81 | **22.60** |
 | domain | 1,000,000 | wide | 69.30 | 128.59 | 74.87 |
+
+## Wasm file size (uncompressed)
+
+These are the sizes of the `.wasm` files passed to Wasmtime in the original benchmark. Each implementation used the same file across all eight scenarios.
+
+| Implementation | File | Bytes | MiB |
+|---|---|---:|---:|
+| Mono | `dotnet.wasm` | 9,679,084 | 9.23 |
+| NetWasm | `ProjectionNetWasm.wasm` | 244,919 | 0.23 |
+
+The comparison covers the `.wasm` files only, not the full distributions. It excludes companion files and Wasmtime itself. Native AOT is not listed because it does not produce a `.wasm` file.
 
 ## Measurement conditions and raw data
 

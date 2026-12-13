@@ -6,6 +6,7 @@
 
 - **速度：** Wasm 同士では 8 条件中 7 条件で NetWasm が高速でした。例外は `domain`・100 万件・`wide` で、Mono が 227.69 ms、NetWasm が 253.78 ms でした。
 - **メモリ：** 全 8 条件で NetWasm のピーク RSS は Mono を下回りました。100 万件の `dense` では、どちらの配送方式でも Native AOT を下回りました。
+- **Wasm ファイルサイズ：** NetWasm は 0.23 MiB、Mono は 9.23 MiB で、NetWasm の `.wasm` ファイルは 97.5% 小さくなりました。
 
 ## 処理時間（ms、短いほど高速）
 
@@ -36,6 +37,17 @@ Linux の `wait4` で取得した `ru_maxrss` です。Wasm では Wasmtime を�
 | domain | 10万 | wide | 21.11 | 86.80 | 24.67 |
 | domain | 100万 | dense | 27.23 | 86.81 | **22.60** |
 | domain | 100万 | wide | 69.30 | 128.59 | 74.87 |
+
+## Wasm ファイルサイズ（非圧縮）
+
+元の計測で Wasmtime に渡した `.wasm` ファイルのサイズです。各実装は全 8 条件で同じファイルを使用しました。
+
+| 実装 | ファイル | バイト | MiB |
+|---|---|---:|---:|
+| Mono | `dotnet.wasm` | 9,679,084 | 9.23 |
+| NetWasm | `ProjectionNetWasm.wasm` | 244,919 | 0.23 |
+
+同梱ファイルや Wasmtime 本体は含まないため、配布物全体のサイズとは異なります。Native AOT は `.wasm` を生成しないため、この比較の対象外です。
 
 ## 測定条件と生データ
 
