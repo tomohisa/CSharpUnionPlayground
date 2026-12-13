@@ -117,4 +117,6 @@ dotnet test src/UnionTest.Tests/UnionTest.Tests.csproj --filter FullyQualifiedNa
 
 ## CLI benchmarks
 
+[Linux x64 での Native AOT・Mono・NetWasm の処理時間とピーク RSS](benchmarks/projection100/observed/netwasm-linux-x64/README.md)
+
 [100-case JSON and event projection benchmarks](benchmarks/README.md) compare C#, Rust, TypeScript, Java, Go and Swift, including memory, process lifecycle timings, scaling and WASI.
