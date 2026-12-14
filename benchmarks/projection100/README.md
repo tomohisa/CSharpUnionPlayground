@@ -75,7 +75,7 @@ TypeScript/NodeとJava/JVMはそのままWASIモジュールにならないた�
 
 ## 保存した計測
 
-[Linux x64 での Native AOT・Mono・NetWasm の処理時間とピーク RSS](observed/netwasm-linux-x64/README.md)は、以下の Mac での計測とは別の系列です。
+[Linux x64 での Native AOT・Mono・NetWasm の処理時間とピーク RSS](observed/netwasm-linux-x64/README.md)は、以下の Mac での計測とは別の系列です。NetWasm 0.17.0 と 0.16.1 の比較は [macOS arm64 の結果](observed/netwasm-macos-arm64/README.md)にまとめています。
 
 `observed/`にこのMacでの実測を保存しています。各JSONにコマンド、ソース指紋、件数、個々の測定値を含みます。比較時はroutingとツールチェーンを揃えてください。古いホスト計測のSwiftはApple Swift 6.4、WASI比較の両エンジンは公式Swift 6.3.1であり、別の系列です。
 

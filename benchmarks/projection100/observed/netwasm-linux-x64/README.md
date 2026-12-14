@@ -2,6 +2,8 @@
 
 [English](README_EN.md) | **日本語**
 
+> NetWasm 0.16.1 での結果です。0.17.0 は [macOS arm64 で計測](../netwasm-macos-arm64/README.md)し、この Linux ホストでは再計測していません。
+
 同じ C# コードで 10 万件・100 万件のイベントを処理したところ、**全 8 条件で Native AOT の処理時間が最短**でした。
 
 - **速度：** Wasm 同士では 8 条件中 7 条件で NetWasm が高速でした。例外は `domain`・100 万件・`wide` で、Mono が 227.69 ms、NetWasm が 253.78 ms でした。

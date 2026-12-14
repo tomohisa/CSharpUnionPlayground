@@ -114,4 +114,6 @@ dotnet test src/UnionTest.Tests/UnionTest.Tests.csproj --filter FullyQualifiedNa
 
 [Native AOT vs. Mono vs. NetWasm: processing time and peak RSS on Linux x64](benchmarks/projection100/observed/netwasm-linux-x64/README_EN.md)
 
+[NetWasm 0.17.0 vs. 0.16.1, Mono and Native AOT on macOS arm64](benchmarks/projection100/observed/netwasm-macos-arm64/README_EN.md)
+
 [100-case JSON and event projection benchmarks](benchmarks/README.md) compare C#, Rust, TypeScript, Java, Go and Swift, including memory, process lifecycle timings, scaling and WASI.

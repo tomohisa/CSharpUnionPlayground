@@ -1,6 +1,6 @@
 # このホストでの結果
 
-[Linux x64 での Native AOT・Mono・NetWasm の処理時間とピーク RSS](netwasm-linux-x64/README.md)は別ページにまとめています。
+[Linux x64 での Native AOT・Mono・NetWasm の処理時間とピーク RSS](netwasm-linux-x64/README.md)と、[macOS arm64 での NetWasm 0.17.0 と 0.16.1・Mono・Native AOT の比較](netwasm-macos-arm64/README.md)は別ページにまとめています。
 
 IntelのGitHub Actions結果は[別ディレクトリ](../../observed/macos-intel-actions/)に保存します。[domain配送の比較](../../observed/macos-intel-actions/projection-domain.md)と[fanoutの比較](../../observed/macos-intel-actions/projection-fanout.md)を参照してください。以下の数値は従来のARMホストの実測です。
 
