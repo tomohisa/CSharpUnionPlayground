@@ -2,6 +2,8 @@
 
 **English** | [日本語](README.md)
 
+> These results use NetWasm 0.16.1. NetWasm 0.17.0 was [measured on macOS arm64](../netwasm-macos-arm64/README_EN.md) and has not been rerun on this Linux host.
+
 **Native AOT was fastest in all eight scenarios** when processing 100,000 or 1 million events with the same C# code.
 
 - **Speed:** NetWasm was faster than Mono in seven of eight scenarios. The exception was `domain` routing with 1 million events and the `wide` profile: Mono took 227.69 ms versus 253.78 ms for NetWasm.
