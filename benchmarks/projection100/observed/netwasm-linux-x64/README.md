@@ -2,7 +2,7 @@
 
 [English](README_EN.md) | **日本語**
 
-> NetWasm 0.16.1 での結果です。0.17.0 は [macOS arm64 で計測](../netwasm-macos-arm64/README.md)し、この Linux ホストでは再計測していません。
+> NetWasm 0.16.1 での結果で、NetWasm は既定の `Compact` GC です。0.17.0 は [macOS arm64 で計測](../netwasm-macos-arm64/README.md)し、この Linux ホストでは再計測していません。Mac では GC を `NetWasm` に変えると、この表で Mono AOT が速い `domain`・100 万件・`wide` も含め、全 8 条件で Mono AOT を上回りました（[GC と最適化設定の比較](../netwasm-macos-arm64/README.md#gc-と最適化設定の比較)）。
 
 同じ C# コードで 10 万件・100 万件のイベントを処理したところ、**全 8 条件で Native AOT の処理時間が最短**でした。
 

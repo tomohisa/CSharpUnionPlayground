@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.md)
 
-> These results use NetWasm 0.16.1. NetWasm 0.17.0 was [measured on macOS arm64](../netwasm-macos-arm64/README_EN.md) and has not been rerun on this Linux host.
+> These results use NetWasm 0.16.1 with its default `Compact` garbage collector. NetWasm 0.17.0 was [measured on macOS arm64](../netwasm-macos-arm64/README_EN.md) and has not been rerun on this Linux host. On the Mac, switching to the `NetWasm` collector made NetWasm faster than Mono AOT in all eight scenarios, including `domain` routing, 1 million events and the `wide` profile, where Mono AOT wins in this table ([garbage collector and optimization settings](../netwasm-macos-arm64/README_EN.md#garbage-collector-and-optimization-settings)).
 
 **Native AOT was fastest in all eight scenarios** when processing 100,000 or 1 million events with the same C# code.
 
