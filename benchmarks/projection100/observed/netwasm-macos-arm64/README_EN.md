@@ -1,21 +1,23 @@
-# projection100: NetWasm 0.17.0 vs. 0.16.1, Mono and Native AOT on macOS arm64
+# projection100: NetWasm 0.17.0 vs. 0.16.1, Mono AOT and Native AOT on macOS arm64
 
 **English** | [日本語](README.md)
 
-The same C# code was built with NetWasm 0.16.1 and 0.17.0 and compared with Mono and Native AOT on the same Mac.
+The same C# code was built with NetWasm 0.16.1 and 0.17.0 and compared with Mono AOT and Native AOT on the same Mac.
+
+"Mono AOT" is the .NET 11 Mono runtime compiled ahead of time for WASI with LLVMOnly (`dotnet.wasm`), run on the same Wasmtime as NetWasm. "Native AOT" is not Wasm; it runs natively on the Mac as a reference point.
 
 - **Improvement over 0.16.1:** 0.17.0 was 12–54% faster than 0.16.1 in all eight scenarios. The largest gain was `domain` routing with the `dense` profile: 61.31 ms to 28.07 ms with 1 million events.
-- **The scenario where Mono was faster:** With `domain` routing, 1 million events and the `wide` profile, 0.17.0 cut the time from 146.24 ms to 122.44 ms. Mono is still faster at 111.61 ms (Mono / NetWasm 0.17.0 = 0.91×). Fifteen additional runs each gave the same result: medians of 113.95 ms for Mono and 124.89 ms for 0.17.0.
-- **The other seven scenarios:** 0.17.0 was 1.19–2.81× faster than Mono. With `fanout` routing and the `dense` profile, it was also faster than Native AOT.
-- **Memory and size:** Peak RSS was about the same as 0.16.1 and 13–36% of Mono's. The `.wasm` file grew by 5.2%.
+- **The scenario where Mono AOT was faster:** With `domain` routing, 1 million events and the `wide` profile, 0.17.0 cut the time from 146.24 ms to 122.44 ms. Mono AOT is still faster at 111.61 ms (Mono AOT / NetWasm 0.17.0 = 0.91×). Fifteen additional runs each gave the same result: medians of 113.95 ms for Mono AOT and 124.89 ms for 0.17.0.
+- **The other seven scenarios:** 0.17.0 was 1.19–2.81× faster than Mono AOT. With `fanout` routing and the `dense` profile, it was also faster than Native AOT.
+- **Memory and size:** Peak RSS was about the same as 0.16.1 and 13–36% of Mono AOT's. The `.wasm` file grew by 5.2%.
 
 These measurements come from a different machine than the [0.16.1 results on Linux x64](../netwasm-linux-x64/README_EN.md), so the numbers are not directly comparable.
 
 ## Processing time (ms, lower is better)
 
-Timing includes event generation and projection updates but excludes startup, shutdown, and validation. "Change" is the difference in time from 0.16.1 to 0.17.0. A Mono / 0.17.0 ratio above 1 means NetWasm 0.17.0 was faster. Ratios and changes are calculated from medians before rounding.
+Timing includes event generation and projection updates but excludes startup, shutdown, and validation. "Change" is the difference in time from 0.16.1 to 0.17.0. A Mono AOT / 0.17.0 ratio above 1 means NetWasm 0.17.0 was faster. Ratios and changes are calculated from medians before rounding.
 
-| Routing | Events | Profile | Native AOT | Mono | NetWasm 0.16.1 | NetWasm 0.17.0 | Change | Mono / 0.17.0 |
+| Routing | Events | Profile | Native AOT | Mono AOT | NetWasm 0.16.1 | NetWasm 0.17.0 | Change | Mono AOT / 0.17.0 |
 |---|---:|---|---:|---:|---:|---:|---:|---:|
 | fanout | 100,000 | dense | 9.81 | 17.37 | 9.78 | 7.17 | -26.6% | 2.42× |
 | fanout | 100,000 | wide | 12.37 | 18.88 | 14.31 | 12.60 | -12.0% | 1.50× |
@@ -28,20 +30,20 @@ Timing includes event generation and projection updates but excludes startup, sh
 
 ### Additional runs for `wide` with 1 million events (15 each)
 
-To confirm the difference, Mono and both NetWasm versions were run 15 more times each, in random order.
+To confirm the difference, Mono AOT and both NetWasm versions were run 15 more times each, in random order.
 
-| Routing | Mono | NetWasm 0.16.1 | NetWasm 0.17.0 | Fastest 0.17.0 run |
+| Routing | Mono AOT | NetWasm 0.16.1 | NetWasm 0.17.0 | Fastest 0.17.0 run |
 |---|---:|---:|---:|---:|
 | domain | **113.95** | 149.13 | 124.89 | 116.60 |
 | fanout | 198.77 | 192.28 | **167.42** | 159.58 |
 
-With `domain` routing, even the fastest 0.17.0 run was slower than Mono's fastest run of 110.26 ms.
+With `domain` routing, even the fastest 0.17.0 run was slower than Mono AOT's fastest run of 110.26 ms.
 
 ## Peak RSS (MiB, lower is better)
 
 macOS `wait4` reports the peak resident set size (`ru_maxrss`, in bytes) of the entire process. For Wasm, this includes Wasmtime. RSS behaves differently on macOS and Linux, so do not compare these values with the Linux results.
 
-| Routing | Events | Profile | Native AOT | Mono | NetWasm 0.16.1 | NetWasm 0.17.0 |
+| Routing | Events | Profile | Native AOT | Mono AOT | NetWasm 0.16.1 | NetWasm 0.17.0 |
 |---|---:|---|---:|---:|---:|---:|
 | fanout | 100,000 | dense | 17.14 | 114.25 | 14.70 | 14.64 |
 | fanout | 100,000 | wide | 21.91 | 121.59 | 19.52 | 18.77 |
@@ -56,20 +58,20 @@ macOS `wait4` reports the peak resident set size (`ru_maxrss`, in bytes) of the 
 
 | Implementation | File | Bytes | MiB |
 |---|---|---:|---:|
-| Mono | `dotnet.wasm` | 9,678,892 | 9.23 |
+| Mono AOT | `dotnet.wasm` | 9,678,892 | 9.23 |
 | NetWasm 0.16.1 | `Projection.wasm` | 244,919 | 0.23 |
 | NetWasm 0.17.0 | `Projection.wasm` | 257,626 | 0.25 |
 
 ## Measurement conditions and raw data
 
-The [raw samples (CSV)](samples.csv) include the checksum (`sink`), processing times (100 ns units) and peak RSS (bytes) for each configuration. The [additional runs (CSV)](wide-1m-confirmation.csv) include all 15 times per implementation. The tables show the median of five runs per metric, divided by 10,000 for milliseconds or 1,048,576 for MiB and rounded to two decimal places. Time and RSS were measured in separate runs, so matching sample numbers do not identify the same process.
+The [raw samples (CSV)](samples.csv) include the checksum (`sink`), processing times (100 ns units) and peak RSS (bytes) for each configuration. The [additional runs (CSV)](wide-1m-confirmation.csv) include all 15 times per implementation. The tables show the median of five runs per metric, divided by 10,000 for milliseconds or 1,048,576 for MiB and rounded to two decimal places. In the CSV `engine` column, `Mono` means Mono AOT. Time and RSS were measured in separate runs, so matching sample numbers do not identify the same process.
 
 See the [Linux x64 results](../netwasm-linux-x64/README_EN.md#measurement-conditions-and-raw-data) for what `fanout`, `domain`, `dense` and `wide` mean. All runs used `indexed-append` updates.
 
 | Implementation | Build and runtime settings |
 |---|---|
 | Native AOT | .NET SDK 11.0.100, runtime 11.0.0, `osx-arm64`, Speed, native ISA |
-| Mono | .NET SDK 11.0.100, wasi-experimental, LLVMOnly AOT, SIMD, `-O3`, WASI 0.2. Built with the [compatibility fixes](../../../wasi_support.py) and wasi-sdk 33; AOT compilation verified. |
+| Mono AOT | .NET SDK 11.0.100, wasi-experimental, LLVMOnly AOT, SIMD, `-O3`, WASI 0.2. Built with the [compatibility fixes](../../../wasi_support.py) and wasi-sdk 33; AOT compilation verified. |
 | NetWasm 0.16.1 / 0.17.0 | `netwasm-app` template, `net10.0-netwasm`, Release, `NetWasmOptimization=O3`, WASI 0.3. Only the SDK version differs between the two builds. |
 
 - **Host:** macOS 27.2.1, Apple M4 Max (16 cores), 128 GiB of memory, 2026-12-14 UTC. All Wasm builds ran on Wasmtime 48.0.11 with `-O opt-level=2`.
